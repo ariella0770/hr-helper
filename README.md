@@ -3,7 +3,7 @@
 </div>
 
 # Run and deploy your AI Studio app
-
+ 
 This contains everything you need to run your app locally.
 
 View your app in AI Studio: https://ai.studio/apps/56def8e3-dcbe-4052-a145-80e20b8575b6
@@ -11,7 +11,7 @@ View your app in AI Studio: https://ai.studio/apps/56def8e3-dcbe-4052-a145-80e20
 ## Run Locally
 
 **Prerequisites:**  Node.js
-
+ 
 
 1. Install dependencies:
    `npm install`
