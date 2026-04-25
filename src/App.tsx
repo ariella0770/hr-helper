@@ -204,25 +204,22 @@ export default function App() {
     setGroups(newGroups);
   };
 
-  const exportGroupsToCSV = () => {
-    if (groups.length === 0) return;
+  const { csvDownloadUrl, csvFileName } = useMemo(() => {
+    if (groups.length === 0) return { csvDownloadUrl: '', csvFileName: '' };
     
     const csvData = groups.flatMap((group, idx) => 
       group.map(name => ({ '组别': `第 ${idx + 1} 组`, '姓名': name }))
     );
     
-    // Add BOM for Excel Chinese support
     const csv = "\ufeff" + Papa.unparse(csvData);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', `HR工具_自动分组结果_${new Date().toLocaleDateString()}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+    const url = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    const dateStr = new Date().toISOString().split('T')[0];
+    
+    return { 
+      csvDownloadUrl: url, 
+      csvFileName: `HR工具_自动分组结果_${dateStr}.csv` 
+    };
+  }, [groups]);
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
@@ -511,9 +508,13 @@ export default function App() {
                   <div className="space-y-10 pb-20">
                     <div className="flex items-center justify-between border-b border-slate-200 pb-6">
                       <h4 className="font-black text-slate-400 text-xs tracking-[0.4em] uppercase">最终分组清单 ({groups.length} 组)</h4>
-                      <Button variant="success" onClick={exportGroupsToCSV} className="h-10 px-6 rounded-full text-xs shadow-lg shadow-emerald-100">
+                      <a 
+                        href={csvDownloadUrl} 
+                        download={csvFileName}
+                        className="inline-flex items-center justify-center gap-2 px-6 h-10 rounded-full font-bold transition-all active:scale-95 text-xs bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-100"
+                      >
                         <Download className="w-4 h-4" /> 导出 CSV 记录
-                      </Button>
+                      </a>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                       {groups.map((group, groupIdx) => (
